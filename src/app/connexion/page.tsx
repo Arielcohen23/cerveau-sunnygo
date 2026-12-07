@@ -1,6 +1,7 @@
 "use client";
 import { createBrowserClient } from "@supabase/ssr";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { useState } from "react";
 
 /**
@@ -8,10 +9,23 @@ import { useState } from "react";
  * L'identifiant est converti en adresse technique pour Supabase : « andy » → andy@cerveau.sunnygo.fr.
  */
 export default function Connexion() {
+  return (
+    <Suspense>
+      <FormulaireConnexion />
+    </Suspense>
+  );
+}
+
+function FormulaireConnexion() {
+  const params = useSearchParams();
   const router = useRouter();
   const [identifiant, setIdentifiant] = useState("");
   const [motDePasse, setMotDePasse] = useState("");
-  const [erreur, setErreur] = useState<string | null>(null);
+  const [erreur, setErreur] = useState<string | null>(
+    params.get("erreur") === "compte"
+      ? "Ce compte n’est pas encore activé dans le Cerveau, ou la session a expiré. Reconnectez-vous ; si le problème persiste, demandez à la direction."
+      : null,
+  );
   const [envoi, setEnvoi] = useState(false);
 
   async function seConnecter(e: React.FormEvent) {

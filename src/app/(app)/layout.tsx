@@ -8,7 +8,7 @@ export const maxDuration = 300;
 
 export default async function LayoutApp({ children }: { children: React.ReactNode }) {
   const moi = await utilisateurCourant();
-  if (!moi) redirect("/connexion");
+  if (!moi) redirect("/connexion?erreur=compte");
   if (moi.role === "poseur") redirect("/connexion?espace=poseur");
 
   const [s] = await requete<{ fin: string | null }>(
