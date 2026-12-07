@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Données clients : jamais dans le dépôt
+/data/
+/docs/airtable_schema.json
+.env*
+!.env.example
