@@ -24,7 +24,7 @@ export async function GET() {
     );
     const synchros = await pool().query(
       `select to_char(debut at time zone 'Europe/Paris','DD/MM HH24:MI:SS') debut,
-              to_char(fin at time zone 'Europe/Paris','HH24:MI:SS') fin, lus, erreurs, left(detail, 160) detail
+              to_char(fin at time zone 'Europe/Paris','HH24:MI:SS') fin, lus, erreurs
        from synchro_airtable order by id desc limit 3`,
     );
     base = { ok: true, ...rows[0], synchros: synchros.rows };
