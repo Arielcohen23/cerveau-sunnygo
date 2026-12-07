@@ -3,6 +3,7 @@ import { createBrowserClient } from "@supabase/ssr";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { useState } from "react";
+import { adresseDeConnexion } from "./actions";
 
 /**
  * Connexion par identifiant + mot de passe (décision du 05/12/2026).
@@ -33,7 +34,7 @@ function FormulaireConnexion() {
     setEnvoi(true);
     setErreur(null);
     const sb = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
-    const email = identifiant.includes("@") ? identifiant.trim() : `${identifiant.trim().toLowerCase()}@cerveau.sunnygo.fr`;
+    const email = await adresseDeConnexion(identifiant);
     const { error } = await sb.auth.signInWithPassword({ email, password: motDePasse });
     setEnvoi(false);
     if (error) {
@@ -55,7 +56,7 @@ function FormulaireConnexion() {
         <img src="/logo-couleur.png" alt="SunnyGo" style={{ width: 170, height: "auto" }} />
         <h1 style={{ fontSize: 24 }}>Cerveau opérationnel</h1>
         <label style={{ display: "flex", flexDirection: "column", gap: 6, fontWeight: 600 }}>
-          Identifiant
+          Identifiant ou e-mail
           <input style={champ} value={identifiant} onChange={(e) => setIdentifiant(e.target.value)} autoComplete="username" required />
         </label>
         <label style={{ display: "flex", flexDirection: "column", gap: 6, fontWeight: 600 }}>
