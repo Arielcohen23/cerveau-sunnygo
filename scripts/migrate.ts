@@ -8,8 +8,12 @@ import { Client } from "pg";
 
 async function main() {
   const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL manquant");
-  const db = new Client({ connectionString: url });
+  if (!url) {
+    // Build sans base (ex. aperçu) : rien à migrer.
+    console.log("DATABASE_URL absent : migrations ignorées");
+    return;
+  }
+  const db = new Client({ connectionString: url, ssl: url.includes("localhost") || url.includes("127.0.0.1") ? false : { rejectUnauthorized: false } });
   await db.connect();
   await db.query(
     "create table if not exists _migrations (nom text primary key, appliquee_le timestamptz not null default now())",

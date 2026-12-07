@@ -14,15 +14,15 @@ export function pool(): Pool {
     globalPool.__cerveauPool = new Pool({
       connectionString: url,
       max: 5,
-      ssl: url.includes("localhost") ? false : { rejectUnauthorized: false },
+      ssl: url.includes("localhost") || url.includes("127.0.0.1") ? false : { rejectUnauthorized: false },
     });
   }
   return globalPool.__cerveauPool;
 }
 
-export async function requete<T extends Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T[]> {
-  const { rows } = await pool().query<T>(sql, params);
-  return rows;
+export async function requete<T = Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T[]> {
+  const { rows } = await pool().query(sql, params);
+  return rows as T[];
 }
 
 export async function transaction<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
