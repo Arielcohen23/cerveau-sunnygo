@@ -19,7 +19,7 @@ const ENTREES: { libelle: string; href: string; pret: boolean }[] = [
   { libelle: "Rentabilité", href: "/rentabilite", pret: false },
   { libelle: "Alertes", href: "/alertes", pret: true },
   { libelle: "Tâches et actions", href: "/taches", pret: false },
-  { libelle: "Paramètres", href: "/parametres", pret: false },
+  { libelle: "Paramètres", href: "/parametres", pret: true },
 ];
 
 export function Menu({ synchro, direction }: { synchro: string; direction: boolean }) {

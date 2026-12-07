@@ -24,6 +24,7 @@ export type Role = "direction" | "technique" | "admin" | "poseur";
 
 export interface Utilisateur {
   id: string;
+  identifiant: string;
   nom: string;
   role: Role;
 }
@@ -35,12 +36,12 @@ export function authDesactivee(): boolean {
 
 /** Utilisateur connecté, ou null. */
 export async function utilisateurCourant(): Promise<Utilisateur | null> {
-  if (authDesactivee()) return { id: "dev", nom: "Andy (local)", role: "direction" };
+  if (authDesactivee()) return { id: "dev", identifiant: "andy", nom: "Andy (local)", role: "direction" };
   const sb = await supabaseServeur();
   const { data } = await sb.auth.getUser();
   if (!data.user) return null;
-  const rows = await requete<{ id: string; nom: string; role: Role }>(
-    "select id, nom, role from utilisateurs where auth_user_id = $1 and actif",
+  const rows = await requete<{ id: string; identifiant: string; nom: string; role: Role }>(
+    "select id, identifiant, nom, role from utilisateurs where auth_user_id = $1 and actif",
     [data.user.id],
   );
   return rows[0] ?? null;
