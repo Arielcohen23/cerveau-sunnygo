@@ -5,7 +5,7 @@ import { BoutonSynchro } from "./BoutonSynchro";
 
 const ENTREES: { libelle: string; href: string; pret: boolean }[] = [
   { libelle: "Tableau de bord", href: "/", pret: true },
-  { libelle: "Cerveau intelligent", href: "/cerveau", pret: false },
+  { libelle: "Cerveau intelligent", href: "/cerveau", pret: true },
   { libelle: "Chantiers", href: "/chantiers", pret: true },
   { libelle: "Carte", href: "/carte", pret: true },
   { libelle: "Planning", href: "/planning", pret: true },
@@ -18,7 +18,7 @@ const ENTREES: { libelle: string; href: string; pret: boolean }[] = [
   { libelle: "Trésorerie", href: "/tresorerie", pret: true },
   { libelle: "Rentabilité", href: "/rentabilite", pret: true },
   { libelle: "Alertes", href: "/alertes", pret: true },
-  { libelle: "Tâches et actions", href: "/taches", pret: false },
+  { libelle: "Tâches et actions", href: "/taches", pret: true },
   { libelle: "Paramètres", href: "/parametres", pret: true },
 ];
 

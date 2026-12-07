@@ -1,4 +1,6 @@
+import { BoutonAction } from "@/components/Formulaire";
 import { requete } from "@/lib/db";
+import { statutAlerte, tacheDepuisAlerte } from "../taches/actions";
 import { fmtDate, fmtEuros } from "@/lib/format";
 
 type Alerte = {
@@ -12,6 +14,7 @@ type Alerte = {
   solution: string | null;
   responsable: string | null;
   date_limite: string | null;
+  tache: boolean;
 };
 
 const TYPES: Record<string, string> = {
@@ -26,7 +29,8 @@ export default async function Alertes({ searchParams }: { searchParams: Promise<
   const { criticite, responsable } = await searchParams;
   const alertes = await requete<Alerte>(
     `select id, criticite, code_regle, probleme, cause, impact_operationnel, impact_financier, solution, responsable,
-            to_char(date_limite,'YYYY-MM-DD') date_limite
+            to_char(date_limite,'YYYY-MM-DD') date_limite,
+            exists (select 1 from taches t where t.alerte_id = alertes.id and t.colonne <> 'fait') tache
      from alertes where statut = 'ouverte'
        and ($1::text is null or criticite = $1) and ($2::text is null or responsable = $2)
      order by case criticite when 'critique' then 0 when 'haute' then 1 when 'moyenne' then 2 else 3 end, date_limite nulls last`,
@@ -90,6 +94,12 @@ export default async function Alertes({ searchParams }: { searchParams: Promise<
             <div className="note" style={{ textAlign: "right", flex: "none" }}>
               {a.responsable}
               {a.date_limite && <><br />{fmtDate(a.date_limite)}</>}
+              <div style={{ display: "flex", gap: 6, marginTop: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
+                {a.tache ? <span className="badge ok">tâche créée</span> : <BoutonAction libelle="En faire une tâche" action={tacheDepuisAlerte.bind(null, a.id)} />}
+                {a.code_regle === "INFO_POSEUR"
+                  ? <BoutonAction secondaire libelle="Vu" action={statutAlerte.bind(null, a.id, "traitee")} />
+                  : <BoutonAction secondaire libelle="Ignorer" confirmation="Ignorer cette alerte ? Elle ne reviendra pas." action={statutAlerte.bind(null, a.id, "ignoree")} />}
+              </div>
             </div>
           </article>
         ))}

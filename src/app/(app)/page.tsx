@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { aujourdhuiParis, etatDesStocks } from "@/lib/cerveau";
+import { analysesDuJour } from "@/lib/analyses";
 import { requete } from "@/lib/db";
 import { fmtDate, fmtDateLongue, fmtEurosCourt, fmtNombre } from "@/lib/format";
 import { utilisateurCourant } from "@/lib/supabase/server";
 
 export default async function TableauDeBord() {
   const aujourdhui = aujourdhuiParis();
-  const [moi, stocks, alertes, [totaux], [poseurs], [qualite]] = await Promise.all([
+  const [moi, stocks, alertes, [totaux], [poseurs], [qualite], analyses] = await Promise.all([
     utilisateurCourant(),
     etatDesStocks(aujourdhui),
     requete<{ id: string; criticite: string; probleme: string; solution: string | null; responsable: string | null; date_limite: string | null }>(
@@ -28,6 +29,7 @@ export default async function TableauDeBord() {
               count(*) filter (where date_installation is null)::int sans_date
        from dossiers where actif`,
     ),
+    analysesDuJour(),
   ]);
 
   const aero = stocks.find((s) => s.famille === "AERO");
@@ -98,15 +100,16 @@ export default async function TableauDeBord() {
         </section>
 
         <section className="carte" aria-labelledby="t-donnees" style={{ flexGrow: 2 }}>
-          <h2 id="t-donnees">Données à compléter</h2>
-          <p className="note" style={{ margin: "4px 0 10px" }}>Ce qui limite la précision des calculs aujourd’hui.</p>
-          <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
-            <li>{fmtNombre(qualite.sans_coord)} dossiers sans coordonnées GPS : géolocalisation automatique à la mise en ligne.</li>
-            <li>Stocks LED (600 chez Mathieu) et Thermitube (430 rouleaux) estimés : inventaire à faire.</li>
-            <li>Aucune équipe ventilateurs active.</li>
-            <li>Adresse du dépôt à renseigner.</li>
-            <li>Taux USD/EUR à confirmer (0,86).</li>
-          </ul>
+          <h2 id="t-donnees">Le Cerveau a remarqué</h2>
+          <p className="note" style={{ margin: "4px 0 6px" }}>Analyses recalculées à chaque affichage.</p>
+          {analyses.slice(0, 6).map((a, i) => (
+            <div key={i} style={{ padding: "10px 0", borderTop: i ? "1px solid var(--ligne-2)" : undefined }}>
+              <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: ".05em", textTransform: "uppercase", color: "var(--bleu-2)" }}>{a.type}</div>
+              <div style={{ fontWeight: 700, color: "var(--bleu)", marginTop: 2 }}>{a.lien ? <Link href={a.lien} style={{ textDecoration: "none" }}>{a.titre}</Link> : a.titre}</div>
+              <div className="note" style={{ marginTop: 2, lineHeight: 1.45 }}>{a.detail}</div>
+            </div>
+          ))}
+          {analyses.length > 6 && <p style={{ marginBottom: 0 }}><Link href="/cerveau">Voir les {analyses.length} analyses</Link></p>}
         </section>
       </div>
 
