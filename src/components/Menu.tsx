@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BoutonSynchro } from "./BoutonSynchro";
 
 const ENTREES: { libelle: string; href: string; pret: boolean }[] = [
   { libelle: "Tableau de bord", href: "/", pret: true },
@@ -21,7 +22,7 @@ const ENTREES: { libelle: string; href: string; pret: boolean }[] = [
   { libelle: "Paramètres", href: "/parametres", pret: false },
 ];
 
-export function Menu({ synchro }: { synchro: string }) {
+export function Menu({ synchro, direction }: { synchro: string; direction: boolean }) {
   const chemin = usePathname();
   return (
     <nav className="menu" aria-label="Menu principal">
@@ -46,7 +47,10 @@ export function Menu({ synchro }: { synchro: string }) {
           </Link>
         );
       })}
-      <div className="pied">{synchro}</div>
+      <div className="pied" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <span>{synchro}</span>
+        {direction && <BoutonSynchro />}
+      </div>
     </nav>
   );
 }

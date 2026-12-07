@@ -4,6 +4,7 @@ import { requete } from "@/lib/db";
 import { utilisateurCourant } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 300;
 
 export default async function LayoutApp({ children }: { children: React.ReactNode }) {
   const moi = await utilisateurCourant();
@@ -15,7 +16,7 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
   );
   return (
     <div className="coque">
-      <Menu synchro={s?.fin ? `Airtable synchronisé le ${s.fin}` : "Airtable pas encore synchronisé"} />
+      <Menu direction={moi.role === "direction"} synchro={s?.fin ? `Airtable synchronisé le ${s.fin}` : "Airtable pas encore synchronisé"} />
       <main className="contenu">{children}</main>
     </div>
   );
