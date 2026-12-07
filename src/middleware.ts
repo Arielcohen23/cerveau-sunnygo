@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (pathname.startsWith("/connexion") || pathname.startsWith("/api/synchro")) {
+  if (pathname.startsWith("/connexion") || pathname.startsWith("/api/synchro") || pathname === "/api/sante") {
     return NextResponse.next();
   }
   if (process.env.NODE_ENV !== "production" && process.env.AUTH_DESACTIVEE === "1") return NextResponse.next();
