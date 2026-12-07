@@ -29,7 +29,7 @@ export function aujourdhuiParis(): string {
   return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date());
 }
 
-export async function etatDesStocks(aujourdhui = aujourdhuiParis()): Promise<EtatFamille[]> {
+export async function etatDesStocks(aujourdhui = aujourdhuiParis(), simulation?: { equipes?: Record<string, number> }): Promise<EtatFamille[]> {
   const familles = await requete<{ code: string; libelle: string; jours_par_unite: string | null; responsable_commande: string | null }>(
     "select code, libelle, jours_par_unite, responsable_commande from familles where code = any($1)",
     [FAMILLES_STOCK],
@@ -69,7 +69,7 @@ export async function etatDesStocks(aujourdhui = aujourdhuiParis()): Promise<Eta
     const rec = receptions.filter((r) => r.famille === f.code && r.date).map((r) => ({ date: r.date, quantite: Number(r.q), libelle: r.numero }));
     const art = articles.find((a) => a.famille === f.code);
     const stockPhysique = Number(stock.find((s) => s.famille === f.code)?.q ?? 0);
-    const nbEquipes = equipes.find((e) => e.famille === f.code)?.n ?? 0;
+    const nbEquipes = simulation?.equipes?.[f.code] ?? equipes.find((e) => e.famille === f.code)?.n ?? 0;
 
     const projection = projeter({
       debut: aujourdhui,
