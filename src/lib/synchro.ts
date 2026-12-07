@@ -26,18 +26,18 @@ export async function synchroniserDossiers(
   enregistrements: { id: string; fields: ValeursAirtable }[],
 ): Promise<ResultatSynchro> {
   const dossiers = enregistrements.map((r) => versDossier(r.id, r.fields));
-  const placeholders = COLONNES.map((_, i) => `$${i + 1}`).join(", ");
   // Les coordonnées trouvées par géocodage sont conservées tant qu'Airtable n'en fournit pas.
   const maj = COLONNES.filter((c) => c !== "airtable_id")
     .map((c) => (c === "latitude" || c === "longitude" ? `${c} = coalesce(excluded.${c}, dossiers.${c})` : `${c} = excluded.${c}`))
     .join(", ");
+  // Écriture par paquets de 300 en une seule requête chacun (au lieu d'une requête par dossier).
   const sql = `insert into dossiers (${COLONNES.join(", ")}, donnees_brutes, synchro_le)
-    values (${placeholders}, $${COLONNES.length + 1}, now())
+    select ${COLONNES.join(", ")}, donnees_brutes, now() from jsonb_populate_recordset(null::dossiers, $1::jsonb)
     on conflict (airtable_id) do update set ${maj}, donnees_brutes = excluded.donnees_brutes, synchro_le = now()`;
 
-  for (let i = 0; i < dossiers.length; i++) {
-    const d = dossiers[i];
-    await db.query(sql, [...COLONNES.map((c) => d[c]), JSON.stringify(enregistrements[i].fields)]);
+  for (let i = 0; i < dossiers.length; i += 300) {
+    const paquet = dossiers.slice(i, i + 300).map((d, j) => ({ ...d, donnees_brutes: enregistrements[i + j].fields }));
+    await db.query(sql, [JSON.stringify(paquet)]);
   }
 
   const ids = dossiers.map((d) => d.airtable_id);

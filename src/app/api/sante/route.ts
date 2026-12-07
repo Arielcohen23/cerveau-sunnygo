@@ -22,7 +22,12 @@ export async function GET() {
       `select (select count(*)::int from dossiers) dossiers, (select count(*)::int from poseurs) poseurs,
               (select count(*)::int from utilisateurs) utilisateurs, (select count(*)::int from _migrations) migrations`,
     );
-    base = { ok: true, ...rows[0] };
+    const synchros = await pool().query(
+      `select to_char(debut at time zone 'Europe/Paris','DD/MM HH24:MI:SS') debut,
+              to_char(fin at time zone 'Europe/Paris','HH24:MI:SS') fin, lus, erreurs, left(detail, 160) detail
+       from synchro_airtable order by id desc limit 3`,
+    );
+    base = { ok: true, ...rows[0], synchros: synchros.rows };
   } catch (e) {
     const err = e as { code?: string; message?: string };
     const url = process.env.DATABASE_URL ?? "";
