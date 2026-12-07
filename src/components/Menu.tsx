@@ -15,7 +15,7 @@ const ENTREES: { libelle: string; href: string; pret: boolean }[] = [
   { libelle: "Approvisionnements", href: "/approvisionnements", pret: true },
   { libelle: "Commandes fournisseurs", href: "/commandes", pret: true },
   { libelle: "Transport et logistique", href: "/logistique", pret: true },
-  { libelle: "Trésorerie", href: "/tresorerie", pret: false },
+  { libelle: "Trésorerie", href: "/tresorerie", pret: true },
   { libelle: "Rentabilité", href: "/rentabilite", pret: false },
   { libelle: "Alertes", href: "/alertes", pret: true },
   { libelle: "Tâches et actions", href: "/taches", pret: false },

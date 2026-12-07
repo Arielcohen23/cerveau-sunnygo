@@ -1,5 +1,8 @@
 import { CHAMPS, FAMILLE_PAR_TYPE, STATUTS_HORS_CARNET, STATUT_DEVIS_SIGNE } from "./champs";
 
+/** Prime CEE HT maximale plausible par luminaire LED (au-delà : anomalie signalée, prime ignorée). */
+export const PRIME_LED_MAX = 1000;
+
 /** Valeurs brutes d'un enregistrement Airtable, indexées par identifiant de champ. */
 export type ValeursAirtable = Record<string, unknown>;
 
@@ -95,6 +98,8 @@ function primeHt(famille: string | null, f: ValeursAirtable, qteLed: number | nu
       return montant(f[CHAMPS.primeDestrat]);
     case "LED": {
       const pu = montant(f[CHAMPS.primeLedUnitaire]);
+      // Garde-fou : une prime au-delà de PRIME_LED_MAX par luminaire est une erreur de formule dans Airtable.
+      if (pu !== null && pu > PRIME_LED_MAX) return null;
       return pu && qteLed ? Math.round(pu * qteLed * 100) / 100 : null;
     }
     case "VMC":
