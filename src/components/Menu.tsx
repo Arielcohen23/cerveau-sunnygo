@@ -7,7 +7,7 @@ const ENTREES: { libelle: string; href: string; pret: boolean }[] = [
   { libelle: "Tableau de bord", href: "/", pret: true },
   { libelle: "Cerveau intelligent", href: "/cerveau", pret: false },
   { libelle: "Chantiers", href: "/chantiers", pret: true },
-  { libelle: "Carte", href: "/carte", pret: false },
+  { libelle: "Carte", href: "/carte", pret: true },
   { libelle: "Planning", href: "/planning", pret: true },
   { libelle: "Poseurs", href: "/poseurs", pret: true },
   { libelle: "Contrats", href: "/contrats", pret: true },
