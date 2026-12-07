@@ -27,7 +27,7 @@ Source des dossiers clients : base Airtable « SunnyGo CEE » (table Client), en
 
 1. **Supabase** : créer le projet, puis dans *SQL Editor* exécuter les fichiers de `supabase/migrations` dans l'ordre
    (ou `DATABASE_URL=… npm run db:migrate`).
-2. **Airtable** : créer un token personnel limité à la base SunnyGo CEE, scopes `data.records:read`, `schema.bases:read`.
+2. **Airtable** : créer un token personnel limité à la base SunnyGo CEE, scopes `data.records:read`, `data.records:write`, `schema.bases:read`. Le code n'écrit que dans les champs listés dans `CHAMPS_ECRITURE` (`src/lib/airtable/champs.ts`).
 3. **Vercel** : importer ce dépôt, renseigner les variables de `.env.example`, déployer.
 4. **Utilisateurs** : créer chaque compte dans Supabase (*Authentication → Add user*, adresse `identifiant@cerveau.sunnygo.fr`),
    puis l'ajouter dans la table `utilisateurs` avec son rôle.
