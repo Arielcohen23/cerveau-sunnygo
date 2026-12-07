@@ -41,7 +41,7 @@ function FormulaireConnexion() {
       setErreur("Identifiant ou mot de passe incorrect.");
       return;
     }
-    router.replace("/");
+    router.replace("/");  // l’espace poseur redirige de lui-même
     router.refresh();
   }
 

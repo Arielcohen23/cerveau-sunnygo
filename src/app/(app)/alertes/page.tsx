@@ -19,6 +19,7 @@ const TYPES: Record<string, string> = {
   COMMANDE_A_LANCER: "Commande",
   AUCUNE_EQUIPE: "Poseurs",
   J7_PREREQUIS: "Chantier",
+  INFO_POSEUR: "Poseur",
 };
 
 export default async function Alertes({ searchParams }: { searchParams: Promise<{ criticite?: string; responsable?: string }> }) {

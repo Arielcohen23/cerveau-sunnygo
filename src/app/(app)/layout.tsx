@@ -9,7 +9,7 @@ export const maxDuration = 300;
 export default async function LayoutApp({ children }: { children: React.ReactNode }) {
   const moi = await utilisateurCourant();
   if (!moi) redirect("/connexion?erreur=compte");
-  if (moi.role === "poseur") redirect("/connexion?espace=poseur");
+  if (moi.role === "poseur") redirect("/espace");
 
   const [s] = await requete<{ fin: string | null }>(
     "select to_char(fin at time zone 'Europe/Paris', 'DD/MM à HH24:MI') fin from synchro_airtable where fin is not null and coalesce(erreurs,0) = 0 order by id desc limit 1",

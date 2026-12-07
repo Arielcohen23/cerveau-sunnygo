@@ -27,6 +27,7 @@ export interface Utilisateur {
   identifiant: string;
   nom: string;
   role: Role;
+  poseur_id: string | null;
 }
 
 /** Mode développement local sans Supabase : jamais actif en production. */
@@ -36,12 +37,12 @@ export function authDesactivee(): boolean {
 
 /** Utilisateur connecté, ou null. */
 export async function utilisateurCourant(): Promise<Utilisateur | null> {
-  if (authDesactivee()) return { id: "dev", identifiant: "andy", nom: "Andy (local)", role: "direction" };
+  if (authDesactivee()) return { id: "dev", identifiant: "andy", nom: "Andy (local)", role: "direction", poseur_id: null };
   const sb = await supabaseServeur();
   const { data } = await sb.auth.getUser();
   if (!data.user) return null;
-  const rows = await requete<{ id: string; identifiant: string; nom: string; role: Role }>(
-    "select id, identifiant, nom, role from utilisateurs where auth_user_id = $1 and actif",
+  const rows = await requete<Utilisateur>(
+    "select id, identifiant, nom, role, poseur_id::text from utilisateurs where auth_user_id = $1 and actif",
     [data.user.id],
   );
   return rows[0] ?? null;

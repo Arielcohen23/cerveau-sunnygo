@@ -1,7 +1,7 @@
 import "server-only";
 import { requete, transaction } from "./db";
 import { projeter, type Projection } from "./mrp/projection";
-import { alertesStock, type Alerte } from "./alertes/regles";
+import { alertesJ7, alertesStock, type Alerte } from "./alertes/regles";
 
 /** Familles suivies en stock (les destrats et la VMC sont commandés chantier par chantier). */
 const FAMILLES_STOCK = ["AERO", "LED", "THERMITUBE", "VENTILATEUR"] as const;
@@ -123,6 +123,25 @@ export async function recalculerAlertes(aujourdhui = aujourdhuiParis()): Promise
     }),
   );
 
+  // Contrôles J-7 des poses planifiées dans les 15 prochains jours
+  const poses = await requete<{ id: string; client: string | null; debut: string; famille: string | null; qte_destrat: number | null;
+    destrats_commandes: boolean; materiel_elec_commande: boolean; nacelle_reservee: boolean; nacelle_necessaire: boolean; poseur: boolean }>(
+    `select i.id::text, d.nom_entreprise client, to_char(i.date_debut_prevue,'YYYY-MM-DD') debut, d.famille, d.qte_destrat::float,
+            i.destrats_commandes, i.materiel_elec_commande, i.nacelle_reservee, coalesce(i.nacelle_necessaire,true) nacelle_necessaire,
+            i.poseur_id is not null poseur
+     from interventions i left join dossiers d on d.airtable_id = i.dossier_airtable_id
+     where i.type = 'pose' and i.statut = 'planifiee' and i.date_debut_prevue between $1::date and $1::date + 15`,
+    [aujourdhui],
+  );
+  for (const p of poses) {
+    alertes.push(...alertesJ7({
+      id: p.id, libelle: p.client ?? "Chantier", datePose: p.debut,
+      besoinDestrats: ["AERO", "DESTRAT"].includes(p.famille ?? "") && (p.qte_destrat ?? 0) > 0, destratsCommandes: p.destrats_commandes,
+      besoinNacelle: p.nacelle_necessaire, nacelleReservee: p.nacelle_reservee,
+      besoinMaterielElec: p.famille === "AERO", materielElecCommande: p.materiel_elec_commande, poseurAffecte: p.poseur,
+    }, aujourdhui));
+  }
+
   await transaction(async (db) => {
     for (const a of alertes) {
       await db.query(
@@ -141,7 +160,7 @@ export async function recalculerAlertes(aujourdhui = aujourdhuiParis()): Promise
     }
     await db.query(
       `update alertes set statut = 'resolue', traitee_le = now()
-       where statut = 'ouverte' and code_regle in ('RUPTURE_PREVUE','COMMANDE_A_LANCER','AUCUNE_EQUIPE') and not (cle = any($1))`,
+       where statut = 'ouverte' and code_regle in ('RUPTURE_PREVUE','COMMANDE_A_LANCER','AUCUNE_EQUIPE','J7_PREREQUIS') and not (cle = any($1))`,
       [alertes.map((a) => a.cle)],
     );
   });
