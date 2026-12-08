@@ -27,7 +27,18 @@ export async function GET() {
               to_char(fin at time zone 'Europe/Paris','HH24:MI:SS') fin, lus, erreurs
        from synchro_airtable order by id desc limit 3`,
     );
-    base = { ok: true, ...rows[0], synchros: synchros.rows };
+    let planificateur: unknown = "absent";
+    try {
+      const j = await pool().query(
+        `select j.schedule, j.active,
+                (select to_char(max(r.start_time) at time zone 'Europe/Paris','DD/MM HH24:MI') from cron.job_run_details r where r.jobid = j.jobid) dernier
+         from cron.job j where j.jobname = 'cerveau-synchro'`,
+      );
+      planificateur = j.rows[0] ?? "absent";
+    } catch {
+      planificateur = "pg_cron indisponible";
+    }
+    base = { ok: true, ...rows[0], synchros: synchros.rows, planificateur };
   } catch (e) {
     const err = e as { code?: string; message?: string };
     const url = process.env.DATABASE_URL ?? "";
