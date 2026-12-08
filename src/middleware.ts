@@ -23,8 +23,9 @@ export async function middleware(req: NextRequest) {
       },
     },
   });
-  const { data } = await sb.auth.getUser();
-  if (!data.user) {
+  // getClaims : vérification locale de la signature (pas d'aller-retour vers Supabase à chaque clic).
+  const { data } = await sb.auth.getClaims();
+  if (!data?.claims?.sub) {
     const url = req.nextUrl.clone();
     url.pathname = "/connexion";
     url.search = "";

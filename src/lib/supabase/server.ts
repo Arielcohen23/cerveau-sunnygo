@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { requete } from "../db";
@@ -36,14 +37,20 @@ export function authDesactivee(): boolean {
 }
 
 /** Utilisateur connecté, ou null. */
-export async function utilisateurCourant(): Promise<Utilisateur | null> {
+/**
+ * Utilisateur connecté, ou null. Calculé une seule fois par affichage de page (cache React) :
+ * la mise en page, la page et les actions partagent le même résultat.
+ * getClaims vérifie la signature du jeton de session sans appel réseau quand le projet utilise des clés asymétriques.
+ */
+export const utilisateurCourant = cache(async (): Promise<Utilisateur | null> => {
   if (authDesactivee()) return { id: "dev", identifiant: "andy", nom: "Andy (local)", role: "direction", poseur_id: null };
   const sb = await supabaseServeur();
-  const { data } = await sb.auth.getUser();
-  if (!data.user) return null;
+  const { data } = await sb.auth.getClaims();
+  const sub = data?.claims?.sub;
+  if (!sub) return null;
   const rows = await requete<Utilisateur>(
     "select id, identifiant, nom, role, poseur_id::text from utilisateurs where auth_user_id = $1 and actif",
-    [data.user.id],
+    [sub],
   );
   return rows[0] ?? null;
-}
+});

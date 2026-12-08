@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { requete, transaction } from "./db";
 import { projeter, type Projection } from "./mrp/projection";
 import { alertesJ7, alertesStock, type Alerte } from "./alertes/regles";
@@ -29,7 +30,10 @@ export function aujourdhuiParis(): string {
   return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date());
 }
 
-export async function etatDesStocks(aujourdhui = aujourdhuiParis(), simulation?: { equipes?: Record<string, number> }): Promise<EtatFamille[]> {
+/** Même calcul partagé par toute la page (tableau de bord + analyses) ; recalculé à chaque nouvel affichage. */
+export const etatDesStocks = cache(etatDesStocksBrut);
+
+async function etatDesStocksBrut(aujourdhui = aujourdhuiParis(), simulation?: { equipes?: Record<string, number> }): Promise<EtatFamille[]> {
   const familles = await requete<{ code: string; libelle: string; jours_par_unite: string | null; responsable_commande: string | null }>(
     "select code, libelle, jours_par_unite, responsable_commande from familles where code = any($1)",
     [FAMILLES_STOCK],

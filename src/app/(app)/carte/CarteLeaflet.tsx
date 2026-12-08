@@ -52,7 +52,7 @@ export function CarteLeaflet({ dossiers, poseurs }: { dossiers: PointDossier[]; 
           .bindPopup(
             `<strong>${echapper(d.client)}</strong><br>${echapper(d.quantite)}` +
               (d.prime ? `<br>Prime HT : ${d.prime.toLocaleString("fr-FR")} €` : "") +
-              `<br>${d.planifie ? "Pose planifiée" : `<a href="/planning?planifier=${d.id}">Planifier</a>`}`,
+              `<br>${d.planifie ? "Pose planifiée" : `<a href="/chantiers/${d.id}">Fiche</a> · <a href="/planning?planifier=${d.id}">Planifier</a>`}`,
           )
           .addTo(carte);
       }

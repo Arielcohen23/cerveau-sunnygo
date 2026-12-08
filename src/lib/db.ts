@@ -13,7 +13,9 @@ export function pool(): Pool {
     if (!url) throw new Error("DATABASE_URL manquant");
     globalPool.__cerveauPool = new Pool({
       connectionString: url,
-      max: 5,
+      max: 8,
+      idleTimeoutMillis: 30_000,
+      connectionTimeoutMillis: 10_000,
       ssl: url.includes("localhost") || url.includes("127.0.0.1") ? false : { rejectUnauthorized: false },
     });
   }

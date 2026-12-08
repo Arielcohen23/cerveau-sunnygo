@@ -1,8 +1,9 @@
 import "server-only";
 import { requete } from "../db";
-import { BASE_ID, CHAMPS_ECRITURE, TABLE_CLIENT } from "./champs";
+import { BASE_ID, CHAMPS_ECRITURE, TABLE_CLIENT, type ChampEcriture } from "./champs";
 
-type ChampAutorise = keyof typeof CHAMPS_ECRITURE;
+export type ChampAutorise = keyof typeof CHAMPS_ECRITURE;
+export type ValeurEcriture = string | number | null;
 
 /**
  * Écrit dans la fiche Client d'Airtable, uniquement dans les champs autorisés (CHAMPS_ECRITURE).
@@ -11,20 +12,25 @@ type ChampAutorise = keyof typeof CHAMPS_ECRITURE;
  */
 export async function ecrireDansAirtable(
   dossierId: string,
-  valeurs: Partial<Record<ChampAutorise, string | null>>,
+  valeurs: Partial<Record<ChampAutorise, ValeurEcriture>>,
   qui: string | null,
   motif: string,
 ): Promise<{ ok: boolean; message: string }> {
-  const champs: Record<string, string | null> = {};
+  const champs: Record<string, ValeurEcriture> = {};
+  const defs: [string, ChampEcriture, ValeurEcriture][] = [];
   for (const [cle, v] of Object.entries(valeurs)) {
-    const id = CHAMPS_ECRITURE[cle as ChampAutorise];
-    if (!id) throw new Error(`Champ Airtable non autorisé : ${cle}`);
-    champs[id] = v;
+    const def = (CHAMPS_ECRITURE as Record<string, ChampEcriture>)[cle];
+    if (!def) throw new Error(`Champ Airtable non autorisé : ${cle}`);
+    if (v === undefined) continue;
+    champs[def.id] = v;
+    defs.push([cle, def, v]);
   }
-  if (Object.keys(champs).length === 0) return { ok: true, message: "rien à écrire" };
+  if (defs.length === 0) return { ok: true, message: "rien à écrire" };
 
-  const [avant] = await requete<{ statut_finalisation: string | null; date_vt: string | null; date_installation: string | null }>(
-    "select statut_finalisation, date_vt::text, date_installation::text from dossiers where airtable_id = $1",
+  // Colonnes issues d'une liste fixe du code (jamais d'une saisie) : pas de risque d'injection.
+  const colonnes = [...new Set(defs.map(([, d]) => d.colonne))];
+  const [avant] = await requete<Record<string, unknown>>(
+    `select ${colonnes.map((c) => `${c}::text as ${c}`).join(", ")} from dossiers where airtable_id = $1`,
     [dossierId],
   );
 
@@ -51,14 +57,12 @@ export async function ecrireDansAirtable(
 
   if (ok) {
     // Reflète tout de suite la modification dans la copie locale.
-    await requete(
-      `update dossiers set
-         statut_finalisation = coalesce($2, statut_finalisation),
-         date_vt = coalesce($3::timestamptz, date_vt),
-         date_installation = coalesce($4::timestamptz, date_installation)
-       where airtable_id = $1`,
-      [dossierId, valeurs.statutFinalisation ?? null, valeurs.dateVt ?? null, valeurs.dateInstallation ?? null],
-    );
+    // Un champ « forcé » vidé laisse la formule Airtable recalculer : la synchro suivante corrigera la copie.
+    const maj = defs.filter(([, d, v]) => !(d.surcharge && v === null));
+    if (maj.length) {
+      const sets = maj.map(([, d], i) => `${d.colonne} = $${i + 2}${d.type === "date" ? "::timestamptz" : d.type === "nombre" ? "::numeric" : ""}`);
+      await requete(`update dossiers set ${sets.join(", ")} where airtable_id = $1`, [dossierId, ...maj.map(([, , v]) => v)]);
+    }
   }
   return { ok, message };
 }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Badge, Entete, Kpi, Puces } from "@/components/ui";
 import { requete } from "@/lib/db";
 import { fmtEurosCourt, fmtNombre } from "@/lib/format";
@@ -84,7 +85,7 @@ export default async function Carte({ searchParams }: { searchParams: Promise<{ 
           <tbody>
             {zones.map((z) => (
               <tr key={z.departement}>
-                <td style={{ fontWeight: 700 }}><a href={`/chantiers?dep=${z.departement}${famille ? `&famille=${famille}` : ""}`}>{z.departement}</a></td>
+                <td style={{ fontWeight: 700 }}><Link href={`/chantiers?dep=${z.departement}${famille ? `&famille=${famille}` : ""}`}>{z.departement}</Link></td>
                 <td className="nombre">{z.dossiers}</td>
                 <td className="nombre">{fmtEurosCourt(Number(z.prime))}</td>
                 <td className="nombre">{z.locaux}</td>
